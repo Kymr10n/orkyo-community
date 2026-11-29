@@ -51,6 +51,18 @@
 # added on 2026-10-28.
 CVE-2026-102554  # HIGH | guava 33.6.0-jre (lib/main in the Keycloak base 26.8-orkyo-1.10.0): denial of service through unthrottled memory allocation during deserialization, fixed in 33.7.2. Clients reach Keycloak over HTTP with form and JSON bodies only, and its embedded Infinispan cache marshals with ProtoStream, not Java serialization of client input. Drop with the foundation bump that ships a Keycloak base on Guava 33.7.2 or later. | Added: 2026-11-29 | Review: 2026-12-13
 
+# 2026-11-29: the PR scan of orkyo-community-keycloak (foundation base 26.8-orkyo-1.11.0, built on
+# upstream 26.8.2-3, the newest Keycloak image on quay.io as of today) reports five OpenJDK issues in
+# java-21-openjdk-headless 1:21.0.13.0.9-1.2.el9, fixed in 1:21.0.13.1.2-1.2.el9. No upstream Keycloak
+# rebuild carries the fixed package yet, and the image is ubi9-micro (no package manager), so the
+# five entries below bridge to that rebuild. Drop all five with the foundation bump whose Keycloak
+# base ships OpenJDK 21.0.13.1.2 or later.
+CVE-2026-114938  # CRITICAL | java-21-openjdk-headless 1:21.0.13.0.9-1.2.el9 (Keycloak base 26.8-orkyo-1.11.0): JIT compiler memory corruption reachable by an unauthenticated network client, on x86-64 CPUs with AVX-512 VBMI only. The Orkyo host is a Hetzner cpx32 (AMD EPYC, no AVX-512), so the JIT never emits the affected code there. On an AVX-512 host this IS exploitable: operators of the self-hosted bundle on such CPUs must wait for the rebuilt base. Drop with the foundation bump that ships OpenJDK 21.0.13.1.2 or later. | Added: 2026-11-29 | Review: 2026-12-13
+CVE-2026-114939  # HIGH | java-21-openjdk-headless 1:21.0.13.0.9-1.2.el9 (Keycloak base 26.8-orkyo-1.11.0): JGSS Kerberos acceptor does not enforce RFC 4120 requirements (unauthorized read and change of data, AC:H). Orkyo configures no Kerberos or SPNEGO in Keycloak, so the acceptor never runs. Drop with the foundation bump that ships OpenJDK 21.0.13.1.2 or later. | Added: 2026-11-29 | Review: 2026-12-13
+CVE-2026-114940  # HIGH | java-21-openjdk-headless 1:21.0.13.0.9-1.2.el9 (Keycloak base 26.8-orkyo-1.11.0): JSSE TLS client access-control flaw (unauthorized read and change of data over a TLS client connection, AC:H). Keycloak's only outbound TLS client connection here is SMTP to the operator's mail provider; Postgres is reached on the compose network. Drop with the foundation bump that ships OpenJDK 21.0.13.1.2 or later. | Added: 2026-11-29 | Review: 2026-12-13
+CVE-2026-114941  # HIGH | java-21-openjdk-headless 1:21.0.13.0.9-1.2.el9 (Keycloak base 26.8-orkyo-1.11.0): uncontrolled resource consumption in the compiler through crafted input (hang or crash, AC:H). A denial of service of the login service for at most the review window; the host proxy rate-limits the auth routes. Drop with the foundation bump that ships OpenJDK 21.0.13.1.2 or later. | Added: 2026-11-29 | Review: 2026-12-13
+CVE-2026-114942  # HIGH | java-21-openjdk-headless 1:21.0.13.0.9-1.2.el9 (Keycloak base 26.8-orkyo-1.11.0): uncontrolled resource consumption in the class libraries through crafted input (hang or crash, AC:H). Same exposure and bound as CVE-2026-114941. Drop with the foundation bump that ships OpenJDK 21.0.13.1.2 or later. | Added: 2026-11-29 | Review: 2026-12-13
+
 # 2026-11-05: Oracle's 2026-10 CPU fixes the OpenJDK font-rendering CVE below. The foundation 1.9.0
 # Keycloak base still ships java-21-openjdk-headless 21.0.12; the next foundation release rebuilds it.
 
