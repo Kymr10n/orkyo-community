@@ -21,7 +21,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build
 
-FROM nginx:1.31-alpine@sha256:713fc2ebfd92e8217db451477182ee91944b123d2b1ee9fd5a8c6e91ca6c3a11 AS runtime
+FROM nginx:1.31-alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae AS runtime
 LABEL org.opencontainers.image.source=https://github.com/Kymr10n/orkyo-community
 # Base image is digest-pinned; nightly security-refresh.yml re-resolves the
 # pinned tag and rebuilds against the current upstream digest. No ad-hoc

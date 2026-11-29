@@ -80,4 +80,19 @@ server {
         proxy_read_timeout    120s;
         proxy_send_timeout    120s;
     }
+
+    # Administration → Data Transfer uploads the whole archive. Allow a larger body on the
+    # two import routes only (the frontend container accepts up to 100 MB there).
+    location ~ ^/api/admin/transfer/import(/validate)?$ {
+        proxy_pass http://127.0.0.1:8081;   # FRONTEND_PORT
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        client_max_body_size  100M;
+        proxy_connect_timeout 10s;
+        proxy_read_timeout    120s;
+        proxy_send_timeout    120s;
+    }
 }
