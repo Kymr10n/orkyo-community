@@ -53,7 +53,6 @@ CVE-2026-102554  # HIGH | guava 33.6.0-jre (lib/main in the Keycloak base 26.8-o
 
 # 2026-11-05: Oracle's 2026-10 CPU fixes the OpenJDK font-rendering CVE below. The foundation 1.9.0
 # Keycloak base still ships java-21-openjdk-headless 21.0.12; the next foundation release rebuilds it.
-CVE-2026-91415  # HIGH | java-21-openjdk-headless 1:21.0.12.1.1-1.2.el9 (foundation 1.9.0 Keycloak base): font rendering flaw, fixed in 1:21.0.13.0.9-1.2.el9. Keycloak renders its login and account pages as HTML and rasterizes no client-supplied fonts in the JVM. Drop with the foundation bump that ships a Keycloak base on OpenJDK 21.0.13 or later. | Added: 2026-11-29 | Review: 2026-12-13
 
 # ── nginx base, waiting for the upstream rebuild ──────────────────────────────
 
@@ -67,10 +66,9 @@ CVE-2026-91415  # HIGH | java-21-openjdk-headless 1:21.0.12.1.1-1.2.el9 (foundat
 # CVE-2026-86144. Trivy reports five more libxml2 findings, fixed in 2.13.9-r4, which the
 # rebuild predates; hence the five entries below. The scan of the new digest also reports
 # CVE-2026-11979 (fixed in 2.13.9-r5) in the xmlcatalog utility, which the image does not ship.
-# The two Keycloak entries above are renewed without a fresh scan: the session that renewed
-# them could not pull from quay.io. Their reasoning is unchanged. The push-to-main container
-# scan of orkyo-community-keycloak checks the foundation 1.11.0 image; drop each entry once a
-# scan of that image no longer reports it.
+# The PR image scan of orkyo-community-keycloak (foundation 1.11.0 base) shows
+# java-21-openjdk-headless 1:21.0.13.0.9, so the OpenJDK font-rendering entry is gone. The Guava
+# entry is renewed with its reasoning unchanged; drop it once a scan no longer reports Guava 33.6.0.
 CVE-2026-86138  # HIGH | libxml2 2.13.9-r3: arbitrary code execution through a heap-based buffer overflow, in the nginx:1.31-alpine base (digest 7fc0fb4a); Alpine fixed it in 2.13.9-r4 but the upstream rebuild predates that package. Only libxslt and the njs and xslt dynamic modules link libxml2; the frontend loads no dynamic module and has no xslt or js directive (frontend/nginx/default.conf). Drop with the next digest bump that carries the fix. | Added: 2026-11-29 | Review: 2026-12-13
 CVE-2026-86139  # HIGH | libxml2 2.13.9-r3: integer overflow in xmlURIEscapeStr, in the nginx:1.31-alpine base (digest 7fc0fb4a); Alpine fixed it in 2.13.9-r4 but the upstream rebuild predates that package. Only libxslt and the njs and xslt dynamic modules link libxml2; the frontend loads no dynamic module and has no xslt or js directive (frontend/nginx/default.conf). Drop with the next digest bump that carries the fix. | Added: 2026-11-29 | Review: 2026-12-13
 CVE-2026-86140  # HIGH | libxml2 2.13.9-r3: stack-based buffer overflow in xmlSnprintfElements, in the nginx:1.31-alpine base (digest 7fc0fb4a); Alpine fixed it in 2.13.9-r4 but the upstream rebuild predates that package. Only libxslt and the njs and xslt dynamic modules link libxml2; the frontend loads no dynamic module and has no xslt or js directive (frontend/nginx/default.conf). Drop with the next digest bump that carries the fix. | Added: 2026-11-29 | Review: 2026-12-13
