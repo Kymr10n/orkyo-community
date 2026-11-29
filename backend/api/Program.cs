@@ -76,24 +76,15 @@ try
     builder.Services.Configure<SingleTenantOptions>(
         builder.Configuration.GetSection(SingleTenantOptions.SectionKey));
     builder.Services.AddSingleton<ITenantResolver, SingleTenantResolver>();
-    // GET /api/tenants/memberships (foundation route). Community has the control-plane rows
-    // too — the seeded tenants row (migration 3020) and one tenant_memberships row per user
-    // (nothing grants a membership implicitly since 3030) — so foundation's query serves it.
-    builder.Services.AddScoped<ITenantMembershipQuery, ControlPlaneTenantMembershipQuery>();
 
     // Optional one-time starter setup (ORKYO_STARTER_TEMPLATE) at first start. The preset and
     // its once-only rule are foundation's (IStarterTemplateService from AddFoundationServices);
     // this hosted service is only the trigger.
     builder.Services.AddHostedService<StarterTemplateBootstrap>();
 
-    // Community quota: all resources unlimited
-    // Foundation provides the no-op enforcer — community has no tier-based limits.
-    builder.Services.AddScoped<IQuotaEnforcer, NoOpQuotaEnforcer>();
-
-    builder.Services.AddScoped<IAdminAuditService, AdminAuditService>();
-
     builder.Services.AddOrkyoValkey(builder.Configuration);
-    builder.Services.AddSingleton<IBreakGlassSessionStore, NullBreakGlassSessionStore>();
+    // Foundation registers the edition-neutral defaults Community runs on (NoOpQuotaEnforcer,
+    // AdminAuditService, ControlPlaneTenantMembershipQuery, NullBreakGlassSessionStore).
 
     // Org context — community always has exactly one fixed tenant. Read directly from
     // SingleTenantOptions so resolution is never affected by middleware ordering (avoids
