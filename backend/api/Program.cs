@@ -95,28 +95,23 @@ try
     builder.Services.AddOrkyoValkey(builder.Configuration);
     builder.Services.AddSingleton<IBreakGlassSessionStore, NullBreakGlassSessionStore>();
 
-    // Tenant + org contexts — community always has exactly one fixed tenant.
-    // Read directly from SingleTenantOptions so resolution is never affected by
-    // middleware ordering (avoids caching Guid.Empty sentinel when something before
-    // SingleTenantMiddleware triggers the scoped factory for the first time).
-    builder.Services.AddScoped<TenantContext>(sp =>
+    // Org context — community always has exactly one fixed tenant. Read directly from
+    // SingleTenantOptions so resolution is never affected by middleware ordering (avoids
+    // caching a Guid.Empty sentinel when something before SingleTenantMiddleware triggers
+    // the scoped factory for the first time).
+    builder.Services.AddScoped<OrgContext>(sp =>
     {
         var opts = sp.GetRequiredService<IOptions<SingleTenantOptions>>().Value;
         var connStr = sp.GetRequiredService<IConfiguration>().GetConnectionString(CommunityConfigKeys.DefaultConnection)
             ?? throw new InvalidOperationException("ConnectionStrings__DefaultConnection is required");
-        return new TenantContext
+        return new OrgContext
         {
-            TenantId = opts.TenantId,
-            TenantSlug = opts.TenantSlug,
-            TenantDbConnectionString = connStr,
+            OrgId = opts.TenantId,
+            OrgSlug = opts.TenantSlug,
+            DbConnectionString = connStr,
             Status = TenantStatusConstants.Active,
         };
     });
-    // Derived from the same scope's TenantContext (mirrors SingleTenantMiddleware's own
-    // construction) rather than re-reading SingleTenantOptions, so there's exactly one
-    // options/connection-string read per scope.
-    builder.Services.AddScoped<OrgContext>(sp =>
-        OrgContextExtensions.FromTenant(sp.GetRequiredService<TenantContext>()));
 
     // ── OpenAPI / Swagger (reporting-v1 document) ────────────────────────────
     builder.Services.AddOrkyoReportingSwagger();
