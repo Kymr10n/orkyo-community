@@ -45,6 +45,12 @@ if ! grep -qE '^API_PORT=.' "$ENV_FILE"; then
   printf 'API_PORT=8080\n' >> "$ENV_FILE"
   echo "  added API_PORT=8080"
 fi
+# compose.yml refuses to start without the Data Transfer archive ceiling; older bundles had none.
+if ! grep -qE '^ORKYO_TRANSFER_MAX_ARCHIVE_BYTES=.' "$ENV_FILE"; then
+  sed -i -E '/^ORKYO_TRANSFER_MAX_ARCHIVE_BYTES=$/d' "$ENV_FILE"
+  printf 'ORKYO_TRANSFER_MAX_ARCHIVE_BYTES=94371840\n' >> "$ENV_FILE"
+  echo "  added ORKYO_TRANSFER_MAX_ARCHIVE_BYTES=94371840"
+fi
 
 echo "Step 3/4: Setting ORKYO_VERSION=${NEW_VERSION} in .env..."
 if grep -qE '^ORKYO_VERSION=' "$ENV_FILE"; then
