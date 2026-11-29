@@ -6,10 +6,10 @@ namespace Orkyo.Community.Middleware;
 
 /// <summary>
 /// Community tenant middleware. Resolves the single fixed tenant from
-/// <see cref="SingleTenantResolver"/> and stores both the <c>TenantContext</c> and the derived
-/// <c>OrgContext</c> in <c>HttpContext.Items</c> so that <c>ContextEnrichmentMiddleware</c> and the
-/// foundation endpoints can pick them up (foundation reads them via <c>GetTenantContext()</c> /
-/// <c>GetOrgContext()</c>; the latter backs tenant-audit writes on e.g. floorplan/site/settings).
+/// <see cref="SingleTenantResolver"/> and stores the <c>OrgContext</c> in <c>HttpContext.Items</c>
+/// so that <c>ContextEnrichmentMiddleware</c> and the foundation endpoints can pick it up
+/// (foundation reads it via <c>GetOrgContext()</c> and <c>IOrgContextAccessor</c>; it backs
+/// tenant-audit writes on e.g. floorplan/site/settings).
 /// The community edition always has exactly one tenant, so the context is set on every request
 /// regardless of <see cref="SkipTenantResolutionAttribute"/> — mirroring SaaS's TenantMiddleware.
 /// </summary>
@@ -47,8 +47,7 @@ public sealed class SingleTenantMiddleware
             return;
         }
 
-        context.Items[HttpContextItemKeys.TenantContext] = tenant;
-        context.Items[HttpContextItemKeys.OrgContext] = OrgContextExtensions.FromTenant(tenant);
+        context.Items[HttpContextItemKeys.OrgContext] = tenant;
         await _next(context);
     }
 }

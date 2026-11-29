@@ -47,9 +47,9 @@ public class SingleTenantResolverTests
         var second = await sut.ResolveTenantAsync(subdomain: null, tenantHeader: null);
 
         first.Should().NotBeNull();
-        first!.TenantId.Should().Be(Options.TenantId);
-        first.TenantSlug.Should().Be(Options.TenantSlug);
-        first.TenantDbConnectionString.Should().Be(ConnectionString);
+        first!.OrgId.Should().Be(Options.TenantId);
+        first.OrgSlug.Should().Be(Options.TenantSlug);
+        first.DbConnectionString.Should().Be(ConnectionString);
         first.Status.Should().Be(TenantStatusConstants.Active);
         second.Should().BeSameAs(first);
     }

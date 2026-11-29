@@ -76,47 +76,33 @@ try
     builder.Services.Configure<SingleTenantOptions>(
         builder.Configuration.GetSection(SingleTenantOptions.SectionKey));
     builder.Services.AddSingleton<ITenantResolver, SingleTenantResolver>();
-    // GET /api/tenants/memberships (foundation route). Community has the control-plane rows
-    // too — the seeded tenants row (migration 3020) and one tenant_memberships row per user
-    // (nothing grants a membership implicitly since 3030) — so foundation's query serves it.
-    builder.Services.AddScoped<ITenantMembershipQuery, ControlPlaneTenantMembershipQuery>();
 
     // Optional one-time starter setup (ORKYO_STARTER_TEMPLATE) at first start. The preset and
     // its once-only rule are foundation's (IStarterTemplateService from AddFoundationServices);
     // this hosted service is only the trigger.
     builder.Services.AddHostedService<StarterTemplateBootstrap>();
 
-    // Community quota: all resources unlimited
-    // Foundation provides the no-op enforcer — community has no tier-based limits.
-    builder.Services.AddScoped<IQuotaEnforcer, NoOpQuotaEnforcer>();
-
-    builder.Services.AddScoped<IAdminAuditService, AdminAuditService>();
-
     builder.Services.AddOrkyoValkey(builder.Configuration);
-    builder.Services.AddSingleton<IBreakGlassSessionStore, NullBreakGlassSessionStore>();
+    // Foundation registers the edition-neutral defaults Community runs on (NoOpQuotaEnforcer,
+    // AdminAuditService, ControlPlaneTenantMembershipQuery, NullBreakGlassSessionStore).
 
-    // Tenant + org contexts — community always has exactly one fixed tenant.
-    // Read directly from SingleTenantOptions so resolution is never affected by
-    // middleware ordering (avoids caching Guid.Empty sentinel when something before
-    // SingleTenantMiddleware triggers the scoped factory for the first time).
-    builder.Services.AddScoped<TenantContext>(sp =>
+    // Org context — community always has exactly one fixed tenant. Read directly from
+    // SingleTenantOptions so resolution is never affected by middleware ordering (avoids
+    // caching a Guid.Empty sentinel when something before SingleTenantMiddleware triggers
+    // the scoped factory for the first time).
+    builder.Services.AddScoped<OrgContext>(sp =>
     {
         var opts = sp.GetRequiredService<IOptions<SingleTenantOptions>>().Value;
         var connStr = sp.GetRequiredService<IConfiguration>().GetConnectionString(CommunityConfigKeys.DefaultConnection)
             ?? throw new InvalidOperationException("ConnectionStrings__DefaultConnection is required");
-        return new TenantContext
+        return new OrgContext
         {
-            TenantId = opts.TenantId,
-            TenantSlug = opts.TenantSlug,
-            TenantDbConnectionString = connStr,
+            OrgId = opts.TenantId,
+            OrgSlug = opts.TenantSlug,
+            DbConnectionString = connStr,
             Status = TenantStatusConstants.Active,
         };
     });
-    // Derived from the same scope's TenantContext (mirrors SingleTenantMiddleware's own
-    // construction) rather than re-reading SingleTenantOptions, so there's exactly one
-    // options/connection-string read per scope.
-    builder.Services.AddScoped<OrgContext>(sp =>
-        OrgContextExtensions.FromTenant(sp.GetRequiredService<TenantContext>()));
 
     // ── OpenAPI / Swagger (reporting-v1 document) ────────────────────────────
     builder.Services.AddOrkyoReportingSwagger();

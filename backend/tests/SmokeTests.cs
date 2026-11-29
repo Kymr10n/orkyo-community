@@ -30,9 +30,9 @@ public class SmokeTests
     [Fact]
     public void TestHost_ValidatesScopes()
     {
-        // TenantContext is scoped (Program.cs). Resolving it from the root provider only throws
+        // OrgContext is scoped (Program.cs). Resolving it from the root provider only throws
         // when the host validates scopes — what UseDefaultServiceProvider in the factory is for.
-        var act = () => _fixture.Factory.Services.GetRequiredService<TenantContext>();
+        var act = () => _fixture.Factory.Services.GetRequiredService<OrgContext>();
 
         act.Should().Throw<InvalidOperationException>().WithMessage("*Cannot resolve scoped service*root provider*");
     }

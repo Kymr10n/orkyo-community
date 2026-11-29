@@ -10,16 +10,16 @@ namespace Orkyo.Community.Tests.Middleware;
 
 public class SingleTenantMiddlewareTests
 {
-    private static readonly TenantContext SomeTenant = new()
+    private static readonly OrgContext SomeTenant = new()
     {
-        TenantId = Guid.NewGuid(),
-        TenantSlug = "community",
-        TenantDbConnectionString = "Host=localhost;Database=community",
+        OrgId = Guid.NewGuid(),
+        OrgSlug = "community",
+        DbConnectionString = "Host=localhost;Database=community",
         Status = "active",
     };
 
     /// <summary>Runs the middleware with a resolver that yields <paramref name="resolved"/>.</summary>
-    private static async Task<(DefaultHttpContext Context, bool NextCalled)> InvokeAsync(TenantContext? resolved)
+    private static async Task<(DefaultHttpContext Context, bool NextCalled)> InvokeAsync(OrgContext? resolved)
     {
         var nextCalled = false;
         var context = new DefaultHttpContext();
@@ -35,19 +35,15 @@ public class SingleTenantMiddlewareTests
     }
 
     [Fact]
-    public async Task InvokeAsync_WhenTenantResolved_StoresBothContextsAndCallsNext()
+    public async Task InvokeAsync_WhenTenantResolved_StoresTheOrgContextAndCallsNext()
     {
         var (context, nextCalled) = await InvokeAsync(SomeTenant);
 
         nextCalled.Should().BeTrue();
         context.Response.StatusCode.Should().Be(StatusCodes.Status200OK);
-        context.Items[HttpContextItemKeys.TenantContext].Should().BeSameAs(SomeTenant);
-        // Foundation endpoints read this via GetOrgContext(HttpContext) for tenant-audit writes
-        // (floorplan download, site/settings mutations). Missing it → 500 "Org context not available".
-        var org = context.Items[HttpContextItemKeys.OrgContext].Should().BeOfType<OrgContext>().Subject;
-        org.OrgId.Should().Be(SomeTenant.TenantId);
-        org.OrgSlug.Should().Be(SomeTenant.TenantSlug);
-        org.DbConnectionString.Should().Be(SomeTenant.TenantDbConnectionString);
+        // Foundation reads this via GetOrgContext(HttpContext) / IOrgContextAccessor for
+        // tenant-audit writes (floorplan download, site/settings mutations). Missing it → 500.
+        context.Items[HttpContextItemKeys.OrgContext].Should().BeSameAs(SomeTenant);
     }
 
     [Fact]
@@ -56,7 +52,7 @@ public class SingleTenantMiddlewareTests
         var (context, nextCalled) = await InvokeAsync(null);
 
         nextCalled.Should().BeFalse();
-        context.Items.Should().NotContainKey(HttpContextItemKeys.TenantContext);
+        context.Items.Should().NotContainKey(HttpContextItemKeys.OrgContext);
         context.Response.StatusCode.Should().Be(StatusCodes.Status503ServiceUnavailable);
         context.Response.ContentType.Should().Be("application/problem+json");
 
@@ -68,9 +64,9 @@ public class SingleTenantMiddlewareTests
     }
 }
 
-file sealed class StubTenantResolver(TenantContext? tenant) : ITenantResolver
+file sealed class StubTenantResolver(OrgContext? tenant) : ITenantResolver
 {
-    public Task<TenantContext?> ResolveTenantAsync(string? subdomain, string? tenantHeader, CancellationToken ct = default)
+    public Task<OrgContext?> ResolveTenantAsync(string? subdomain, string? tenantHeader, CancellationToken ct = default)
         => Task.FromResult(tenant);
 
     public void InvalidateCache(string slug) { }

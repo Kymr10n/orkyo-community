@@ -11,7 +11,7 @@ namespace Orkyo.Community.Tenant;
 /// </summary>
 public sealed class SingleTenantResolver : ITenantResolver
 {
-    private readonly TenantContext _fixed;
+    private readonly OrgContext _fixed;
 
     public SingleTenantResolver(IOptions<SingleTenantOptions> options, IConfiguration configuration)
     {
@@ -21,17 +21,17 @@ public sealed class SingleTenantResolver : ITenantResolver
         if (string.IsNullOrEmpty(connStr))
             throw new InvalidOperationException($"{CommunityConfigKeys.DefaultConnectionEnvVar} is required");
 
-        _fixed = new TenantContext
+        _fixed = new OrgContext
         {
-            TenantId = opts.TenantId,
-            TenantSlug = opts.TenantSlug,
-            TenantDbConnectionString = connStr,
+            OrgId = opts.TenantId,
+            OrgSlug = opts.TenantSlug,
+            DbConnectionString = connStr,
             Status = TenantStatusConstants.Active,
         };
     }
 
-    public Task<TenantContext?> ResolveTenantAsync(string? subdomain, string? tenantHeader, CancellationToken ct = default)
-        => Task.FromResult<TenantContext?>(_fixed);
+    public Task<OrgContext?> ResolveTenantAsync(string? subdomain, string? tenantHeader, CancellationToken ct = default)
+        => Task.FromResult<OrgContext?>(_fixed);
 
     public void InvalidateCache(string slug) { }
 }
