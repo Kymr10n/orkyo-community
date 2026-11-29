@@ -65,7 +65,8 @@ CVE-2026-91415  # HIGH | java-21-openjdk-headless 1:21.0.12.1.1-1.2.el9 (foundat
 # (digest 7fc0fb4a). Its package database has libxslt 1.1.43-r4, so the three libxslt entries
 # are gone with the digest bump in frontend/Dockerfile, and libxml2 2.13.9-r3, which fixes
 # CVE-2026-86144. Trivy reports five more libxml2 findings, fixed in 2.13.9-r4, which the
-# rebuild predates; hence the five entries below.
+# rebuild predates; hence the five entries below. The scan of the new digest also reports
+# CVE-2026-11979 (fixed in 2.13.9-r5) in the xmlcatalog utility, which the image does not ship.
 # The two Keycloak entries above are renewed without a fresh scan: the session that renewed
 # them could not pull from quay.io. Their reasoning is unchanged. The push-to-main container
 # scan of orkyo-community-keycloak checks the foundation 1.11.0 image; drop each entry once a
@@ -75,3 +76,4 @@ CVE-2026-86139  # HIGH | libxml2 2.13.9-r3: integer overflow in xmlURIEscapeStr,
 CVE-2026-86140  # HIGH | libxml2 2.13.9-r3: stack-based buffer overflow in xmlSnprintfElements, in the nginx:1.31-alpine base (digest 7fc0fb4a); Alpine fixed it in 2.13.9-r4 but the upstream rebuild predates that package. Only libxslt and the njs and xslt dynamic modules link libxml2; the frontend loads no dynamic module and has no xslt or js directive (frontend/nginx/default.conf). Drop with the next digest bump that carries the fix. | Added: 2026-11-29 | Review: 2026-12-13
 CVE-2026-86142  # HIGH | libxml2 2.13.9-r3: heap-based buffer overflow in xmlXPtrEval, in the nginx:1.31-alpine base (digest 7fc0fb4a); Alpine fixed it in 2.13.9-r4 but the upstream rebuild predates that package. Only libxslt and the njs and xslt dynamic modules link libxml2; the frontend loads no dynamic module and has no xslt or js directive (frontend/nginx/default.conf). Drop with the next digest bump that carries the fix. | Added: 2026-11-29 | Review: 2026-12-13
 CVE-2026-86143  # HIGH | libxml2 2.13.9-r3: integer overflow in write callbacks, in the nginx:1.31-alpine base (digest 7fc0fb4a); Alpine fixed it in 2.13.9-r4 but the upstream rebuild predates that package. Only libxslt and the njs and xslt dynamic modules link libxml2; the frontend loads no dynamic module and has no xslt or js directive (frontend/nginx/default.conf). Drop with the next digest bump that carries the fix. | Added: 2026-11-29 | Review: 2026-12-13
+CVE-2026-11979  # HIGH | libxml2 2.13.9-r3: buffer overflow in the xmlcatalog utility, in the nginx:1.31-alpine base (digest 7fc0fb4a); fixed in 2.13.9-r5, which the upstream rebuild predates. The image installs only the libxml2 library: libxml2-utils, which ships xmlcatalog, is not installed, and nothing runs it. Drop with the next digest bump that carries the fix. | Added: 2026-11-29 | Review: 2026-12-13
