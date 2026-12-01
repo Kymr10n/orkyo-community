@@ -157,6 +157,14 @@ updates:
         versions: ["11.*", "13.*", "15.*"]
       - dependency-name: "System.Security.Cryptography.*"
         versions: ["11.*", "13.*", "15.*"]
+      # Npgsql and Serilog.* majors track the runtime too: their 11.x depends on
+      # Microsoft.Extensions.* 11, which the rule above keeps out (NU1109 otherwise).
+      - dependency-name: "Npgsql"
+        versions: ["11.*", "13.*", "15.*"]
+      - dependency-name: "Serilog.AspNetCore"
+        versions: ["11.*", "13.*", "15.*"]
+      - dependency-name: "Serilog.Extensions.*"
+        versions: ["11.*", "13.*", "15.*"]
     open-pull-requests-limit: 5
     groups:
       nuget-security:
