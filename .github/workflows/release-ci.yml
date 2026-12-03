@@ -700,7 +700,7 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
-    uses: Kymr10n/orkyo-foundation/.github/workflows/reusable-auto-bump.yml@c16cb55e1cd774440802abcfd3f32659e04e7007
+    uses: Kymr10n/orkyo-foundation/.github/workflows/reusable-auto-bump.yml@e50304b4354c778dcd1016d19f0cb34d2ea00aa1
     secrets: inherit
 
   # ─────────────────────────────────────────────
