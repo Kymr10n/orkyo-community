@@ -138,7 +138,7 @@ jobs:
       contents: read
       security-events: write
       pull-requests: read  # ceiling: reusable-audit-secrets' job requests it (gitleaks PR scan)
-    uses: Kymr10n/orkyo-foundation/.github/workflows/reusable-audit-secrets.yml@f3528004eb290b0bf995ea4b5cb11cd6d4a85a51
+    uses: Kymr10n/orkyo-foundation/.github/workflows/reusable-audit-secrets.yml@939b4285652bfc500f0d2a392114bc9c3f8c0211
     with:
       migration-lint-path: backend/migrations/sql
       run-iac-scan: true
