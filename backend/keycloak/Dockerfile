@@ -10,7 +10,7 @@
 # scripts/bump-foundation.sh together with the NuGet and npm pins — never edit by hand, and
 # never override it with a build arg in CI: KeycloakBasePinTests fails if it drifts from
 # Directory.Build.props.
-ARG FOUNDATION_KC_IMAGE=ghcr.io/kymr10n/keycloak:26.8-orkyo-2.1.0@sha256:05c13b326ce4be3d2c99a56740e9cd34a43bbab10254bb194b3c88f0c2a11c01
+ARG FOUNDATION_KC_IMAGE=ghcr.io/kymr10n/keycloak:26.8-orkyo-2.1.1-nightly.20261205.d2e6c23@sha256:05c13b326ce4be3d2c99a56740e9cd34a43bbab10254bb194b3c88f0c2a11c01
 
 # ── Stage 1: build (add token-exchange to foundation's pre-built server) ──────
 # Foundation already includes: recovery-codes, postgres, health, and the Orkyo theme.
