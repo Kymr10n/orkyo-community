@@ -4,18 +4,19 @@ name: Dependabot auto-merge
 # like every other reusable here. What stays here is the trigger and the repo-specific
 # deploy answer below.
 #
-# WHY pull_request_target AND NOT pull_request: pull_request_target evaluates this file
-# from the base branch, so a pull request cannot change what runs with AUTOMERGE_TOKEN.
-# The usual danger of that trigger is checking out and running untrusted pull-request
-# code — this job checks out nothing and runs nothing from the pull request, so that
-# risk is not present.
+# WHY pull_request AND NOT pull_request_target: since 2026-12-02 GitHub blocks
+# pull_request_target in public repositories by default; every run ended in startup_failure
+# with no job. This job never needed that trigger: it checks out nothing and runs nothing
+# from the pull request. With pull_request, a Dependabot-triggered run reads the Dependabot
+# secret store, where AUTOMERGE_TOKEN also lives; a run from a fork gets no secrets; and the
+# `if: github.actor == 'dependabot[bot]'` guard in the reusable workflow still decides.
 #
 # THIS CANNOT DEPLOY. A merge to main here builds sha-tagged images and nothing else;
 # deployment happens only through orkyo-infra's deploy.yml, dispatched deliberately,
 # and the self-hosted bundle is cut only from version tags.
 
 on:
-  pull_request_target:
+  pull_request:
     branches: [main]
 
 permissions: {}
