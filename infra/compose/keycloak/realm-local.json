@@ -85,6 +85,8 @@
       "serviceAccountsEnabled": true,
       "standardFlowEnabled": true,
       "fullScopeAllowed": true,
+      "defaultClientScopes": ["web-origins", "acr", "profile", "roles", "basic", "email"],
+      "optionalClientScopes": ["address", "phone", "offline_access", "microprofile-jwt", "organization", "kc-admin-api"],
       "redirectUris": [
         "http://localhost:5174/*",
         "http://localhost:5002/*"
