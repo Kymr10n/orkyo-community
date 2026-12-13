@@ -92,20 +92,20 @@ CVE-2026-119586  # HIGH | sqlite-libs 3.34.1-11.el9_8 (Keycloak base 26.8-orkyo-
 # The PR image scan of orkyo-community-keycloak (foundation 1.11.0 base) shows
 # java-21-openjdk-headless 1:21.0.13.0.9, so the OpenJDK font-rendering entry is gone. The Guava
 # entry is renewed with its reasoning unchanged; drop it once a scan no longer reports Guava 33.6.0.
-CVE-2026-86138  # HIGH | libxml2 2.13.9-r3: arbitrary code execution through a heap-based buffer overflow, in the nginx:1.31-alpine base (digest 7fc0fb4a); Alpine fixed it in 2.13.9-r4 but the upstream rebuild predates that package. Only libxslt and the njs and xslt dynamic modules link libxml2; the frontend loads no dynamic module and has no xslt or js directive (frontend/nginx/default.conf). Drop with the next digest bump that carries the fix. | Added: 2026-11-29 | Review: 2026-12-13
-CVE-2026-86139  # HIGH | libxml2 2.13.9-r3: integer overflow in xmlURIEscapeStr, in the nginx:1.31-alpine base (digest 7fc0fb4a); Alpine fixed it in 2.13.9-r4 but the upstream rebuild predates that package. Only libxslt and the njs and xslt dynamic modules link libxml2; the frontend loads no dynamic module and has no xslt or js directive (frontend/nginx/default.conf). Drop with the next digest bump that carries the fix. | Added: 2026-11-29 | Review: 2026-12-13
-CVE-2026-86140  # HIGH | libxml2 2.13.9-r3: stack-based buffer overflow in xmlSnprintfElements, in the nginx:1.31-alpine base (digest 7fc0fb4a); Alpine fixed it in 2.13.9-r4 but the upstream rebuild predates that package. Only libxslt and the njs and xslt dynamic modules link libxml2; the frontend loads no dynamic module and has no xslt or js directive (frontend/nginx/default.conf). Drop with the next digest bump that carries the fix. | Added: 2026-11-29 | Review: 2026-12-13
-CVE-2026-86142  # HIGH | libxml2 2.13.9-r3: heap-based buffer overflow in xmlXPtrEval, in the nginx:1.31-alpine base (digest 7fc0fb4a); Alpine fixed it in 2.13.9-r4 but the upstream rebuild predates that package. Only libxslt and the njs and xslt dynamic modules link libxml2; the frontend loads no dynamic module and has no xslt or js directive (frontend/nginx/default.conf). Drop with the next digest bump that carries the fix. | Added: 2026-11-29 | Review: 2026-12-13
-CVE-2026-86143  # HIGH | libxml2 2.13.9-r3: integer overflow in write callbacks, in the nginx:1.31-alpine base (digest 7fc0fb4a); Alpine fixed it in 2.13.9-r4 but the upstream rebuild predates that package. Only libxslt and the njs and xslt dynamic modules link libxml2; the frontend loads no dynamic module and has no xslt or js directive (frontend/nginx/default.conf). Drop with the next digest bump that carries the fix. | Added: 2026-11-29 | Review: 2026-12-13
-CVE-2026-11979  # HIGH | libxml2 2.13.9-r3: buffer overflow in the xmlcatalog utility, in the nginx:1.31-alpine base (digest 7fc0fb4a); fixed in 2.13.9-r5, which the upstream rebuild predates. The image installs only the libxml2 library: libxml2-utils, which ships xmlcatalog, is not installed, and nothing runs it. Drop with the next digest bump that carries the fix. | Added: 2026-11-29 | Review: 2026-12-13
 
-# ── Alpine layer shared by all three bases, waiting for the upstream rebuilds ──
+# 2026-12-13: the review dates above lapse today. Upstream rebuilt nginx:1.31-alpine on 2026-12-09
+# (digest 15306c4d, nginx 1.31.11). Its package database has libxml2 2.13.9-r5, so the six libxml2
+# entries are gone with the digest bump in frontend/Dockerfile.
+
+# ── Alpine layer shared by all three bases, waiting for the upstream rebuild ───
 # 2026-12-04: the nightly scan reports the same seven findings in every pinned base
 # (dotnet/aspnet:10.0-alpine 21c3f979, dotnet/runtime:10.0-alpine 7518aaad, nginx:1.31-alpine
 # 7fc0fb4a): two OpenSSL QUIC issues in libssl3/libcrypto3 3.5.9-r0 and one BusyBox packaging
 # issue in busybox 1.37.0-r31 (busybox, busybox-binsh, ssl_client). Alpine has the fixed packages
 # (openssl 3.5.9-r2 / 3.5.10-r0, busybox 1.37.0-r32); the pinned digests are still the newest
 # upstream builds, so no digest bump can carry them yet. Drop all three with the next digest bumps.
-CVE-2026-107494  # HIGH | openssl 3.5.9-r0 (libssl3, libcrypto3): a remote QUIC peer drives unbounded memory allocation through retransmitted NEW_CONNECTION_ID frames. Nothing here speaks QUIC: Kestrel listens on plain HTTP behind the bundle's proxy and has no HTTP/3 endpoint, and the frontend nginx has no `quic` listener. The QUIC code never runs. Drop with the digest bumps that carry openssl 3.5.10-r0. | Added: 2026-12-04 | Review: 2026-12-18
-CVE-2026-124709  # HIGH | openssl 3.5.9-r0 (libssl3, libcrypto3): a QUIC client that completes a handshake leaks server memory by opening and resetting streams. Same exposure as CVE-2026-107494: no QUIC endpoint exists in these images. Drop with the digest bumps that carry openssl 3.5.9-r2 or later. | Added: 2026-12-04 | Review: 2026-12-18
-CVE-2026-140044  # HIGH | busybox 1.37.0-r31 (busybox, busybox-binsh, ssl_client): Alpine's OpenRC service for BusyBox httpd serves / as root when HTTPD_OPTS is unset. These images run no OpenRC and never start the httpd applet; busybox is the shell and coreutils only. Drop with the digest bumps that carry busybox 1.37.0-r32. | Added: 2026-12-04 | Review: 2026-12-18
+# 2026-12-13: all three bases were rebuilt (dotnet/aspnet:10.0-alpine 9dd98219 and dotnet/runtime:10.0-alpine
+# 38a23567 on 2026-12-08 with .NET 10.0.16, nginx:1.31-alpine 15306c4d on 2026-12-09). They carry openssl
+# 3.5.10-r0, so the two QUIC entries are gone with the digest bumps, and the eight .NET runtime findings
+# fixed in 10.0.16 never reach .trivyignore. They still carry busybox 1.37.0-r31, so that entry is renewed.
+CVE-2026-140044  # HIGH | busybox 1.37.0-r31 (busybox, busybox-binsh, ssl_client): Alpine's OpenRC service for BusyBox httpd serves / as root when HTTPD_OPTS is unset. These images run no OpenRC and never start the httpd applet; busybox is the shell and coreutils only. Drop with the digest bumps that carry busybox 1.37.0-r32. | Added: 2026-12-13 | Review: 2026-12-27
