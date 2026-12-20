@@ -114,4 +114,11 @@ CVE-2026-119586  # HIGH | sqlite-libs 3.34.1-11.el9_8 (Keycloak base 26.8-orkyo-
 # 38a23567 on 2026-12-08 with .NET 10.0.16, nginx:1.31-alpine 15306c4d on 2026-12-09). They carry openssl
 # 3.5.10-r0, so the two QUIC entries are gone with the digest bumps, and the eight .NET runtime findings
 # fixed in 10.0.16 never reach .trivyignore. They still carry busybox 1.37.0-r31, so that entry is renewed.
+# 2026-12-20: the nightly scan reports two more busybox 1.37.0-r31 findings in every pinned base, fixed
+# in 1.37.0-r33 and 1.37.0-r35. The pinned digests are still the newest upstream builds (pulled and
+# checked this day: nginx:1.31-alpine 15306c4d, dotnet/aspnet 9dd98219, dotnet/runtime 38a23567, all
+# on busybox 1.37.0-r31), so no digest bump can carry them yet; the two entries below bridge to the
+# next rebuild.
+CVE-2026-124747  # HIGH | busybox 1.37.0-r31 (busybox, busybox-binsh, ssl_client): heap buffer overflow in wget when a resumed FTP download gets crafted size metadata from the server. The only wget call in these images is the HEALTHCHECK, an HTTP request to http://localhost:8080/health with no resume; nothing fetches over FTP. Drop with the digest bumps that carry busybox 1.37.0-r35. | Added: 2026-12-20 | Review: 2027-01-03
+CVE-2026-38754  # HIGH | busybox 1.37.0-r31 (busybox, busybox-binsh, ssl_client): heap overflow in the ash shell's field splitting (ifsbreakup) on crafted input. The shell runs only the image entrypoint and the HEALTHCHECK command, over the operator's environment; no request data reaches a shell. Drop with the digest bumps that carry busybox 1.37.0-r33. | Added: 2026-12-20 | Review: 2027-01-03
 CVE-2026-140044  # HIGH | busybox 1.37.0-r31 (busybox, busybox-binsh, ssl_client): Alpine's OpenRC service for BusyBox httpd serves / as root when HTTPD_OPTS is unset. These images run no OpenRC and never start the httpd applet; busybox is the shell and coreutils only. Drop with the digest bumps that carry busybox 1.37.0-r32. | Added: 2026-12-13 | Review: 2026-12-27
