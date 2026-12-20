@@ -49,7 +49,14 @@
 # the pinned foundation base (26.8-orkyo-1.10.0) no longer reports the ca-certificates advisory, so
 # that entry is gone. It still reports Guava 33.6.0-jre, so the Guava entry is renewed; it was first
 # added on 2026-10-28.
-CVE-2026-102554  # HIGH | guava 33.6.0-jre (lib/main in the Keycloak base 26.8-orkyo-1.10.0): denial of service through unthrottled memory allocation during deserialization, fixed in 33.7.2. Clients reach Keycloak over HTTP with form and JSON bodies only, and its embedded Infinispan cache marshals with ProtoStream, not Java serialization of client input. Drop with the foundation bump that ships a Keycloak base on Guava 33.7.2 or later. | Added: 2026-11-29 | Review: 2026-12-13
+# 2026-12-20: the Guava review lapsed on 2026-12-13 and the three sqlite-libs reviews on 2026-12-15.
+# The pinned foundation base is still 26.8-orkyo-2.3.0 at digest 05c13b32, built on upstream Keycloak
+# 26.8.2-4 (foundation main pins the same upstream digest). A Trivy 0.70 scan of that image this day
+# (HIGH/CRITICAL, --ignore-unfixed) still reports guava 33.6.0-jre and sqlite-libs 3.34.1-11.el9_8 with
+# the same four CVEs, so the four entries are renewed with their reasoning unchanged. quay.io now has
+# Keycloak 26.8.2-5 and 26.8.3; a foundation Keycloak base bump to one of them is the path that drops
+# these entries, and the OpenJDK and glibc ones below, if its UBI9 layer carries the fixed packages.
+CVE-2026-102554  # HIGH | guava 33.6.0-jre (lib/main in the Keycloak base 26.8-orkyo-1.10.0): denial of service through unthrottled memory allocation during deserialization, fixed in 33.7.2. Clients reach Keycloak over HTTP with form and JSON bodies only, and its embedded Infinispan cache marshals with ProtoStream, not Java serialization of client input. Drop with the foundation bump that ships a Keycloak base on Guava 33.7.2 or later. | Added: 2026-12-20 | Review: 2027-01-03
 
 # 2026-11-29: the PR scan of orkyo-community-keycloak (foundation base 26.8-orkyo-1.11.0, built on
 # upstream 26.8.2-3, the newest Keycloak image on quay.io as of today) reports five OpenJDK issues in
@@ -76,9 +83,9 @@ CVE-2026-114942  # HIGH | java-21-openjdk-headless 1:21.0.13.0.9-1.2.el9 (Keyclo
 # application: nothing in it loads libsqlite3, and the sqlite3 shell is not installed, so none of
 # the three code paths is reachable. Drop all three with the foundation bump whose Keycloak base
 # ships sqlite-libs 3.34.1-12.el9_9 or later.
-CVE-2026-119373  # HIGH | sqlite-libs 3.34.1-11.el9_8 (Keycloak base 26.8-orkyo-2.0.1): denial of service through a heap-based buffer overflow when a crafted database is opened. Keycloak opens no SQLite database. Drop with the foundation bump that ships sqlite-libs 3.34.1-12.el9_9 or later. | Added: 2026-12-01 | Review: 2026-12-15
-CVE-2026-119379  # HIGH | sqlite-libs 3.34.1-11.el9_8 (Keycloak base 26.8-orkyo-2.0.1): arbitrary code execution through a crafted session changeset. Keycloak uses no SQLite session extension. Drop with the foundation bump that ships sqlite-libs 3.34.1-12.el9_9 or later. | Added: 2026-12-01 | Review: 2026-12-15
-CVE-2026-119586  # HIGH | sqlite-libs 3.34.1-11.el9_8 (Keycloak base 26.8-orkyo-2.0.1): arbitrary command execution through the .recover command of the sqlite3 shell. The shell is not in the image. Drop with the foundation bump that ships sqlite-libs 3.34.1-12.el9_9 or later. | Added: 2026-12-01 | Review: 2026-12-15
+CVE-2026-119373  # HIGH | sqlite-libs 3.34.1-11.el9_8 (Keycloak base 26.8-orkyo-2.0.1): denial of service through a heap-based buffer overflow when a crafted database is opened. Keycloak opens no SQLite database. Drop with the foundation bump that ships sqlite-libs 3.34.1-12.el9_9 or later. | Added: 2026-12-20 | Review: 2027-01-03
+CVE-2026-119379  # HIGH | sqlite-libs 3.34.1-11.el9_8 (Keycloak base 26.8-orkyo-2.0.1): arbitrary code execution through a crafted session changeset. Keycloak uses no SQLite session extension. Drop with the foundation bump that ships sqlite-libs 3.34.1-12.el9_9 or later. | Added: 2026-12-20 | Review: 2027-01-03
+CVE-2026-119586  # HIGH | sqlite-libs 3.34.1-11.el9_8 (Keycloak base 26.8-orkyo-2.0.1): arbitrary command execution through the .recover command of the sqlite3 shell. The shell is not in the image. Drop with the foundation bump that ships sqlite-libs 3.34.1-12.el9_9 or later. | Added: 2026-12-20 | Review: 2027-01-03
 
 # 2026-11-05: Oracle's 2026-10 CPU fixes the OpenJDK font-rendering CVE below. The foundation 1.9.0
 # Keycloak base still ships java-21-openjdk-headless 21.0.12; the next foundation release rebuilds it.
