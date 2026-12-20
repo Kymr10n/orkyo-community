@@ -30,7 +30,8 @@ WORKDIR /app
 # every site's time zone through TimeZoneInfo — without this package each scheduled
 # request write threw TimeZoneNotFoundException and surfaced as a 500. Installing a
 # package is compatible with the digest-pinned base (only ad-hoc `apk upgrade` is not);
-# the nightly security-refresh rebuild re-resolves this layer with the rest.
+# CI builds this stage without the layer cache (`no-cache-filters: runtime` in foundation's
+# reusable-product-ci.yml), so every build resolves the current Alpine package versions.
 # krb5-libs: Npgsql probes GSSAPI on every first connection, and without the library the
 # musl loader printed "Error loading shared library libgssapi_krb5.so.2" to stderr at
 # startup. Harmless (it fell back to SCRAM), but it read as an error in every log.
