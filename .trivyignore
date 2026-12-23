@@ -87,6 +87,21 @@ CVE-2026-119373  # HIGH | sqlite-libs 3.34.1-11.el9_8 (Keycloak base 26.8-orkyo-
 CVE-2026-119379  # HIGH | sqlite-libs 3.34.1-11.el9_8 (Keycloak base 26.8-orkyo-2.0.1): arbitrary code execution through a crafted session changeset. Keycloak uses no SQLite session extension. Drop with the foundation bump that ships sqlite-libs 3.34.1-12.el9_9 or later. | Added: 2026-12-20 | Review: 2027-01-03
 CVE-2026-119586  # HIGH | sqlite-libs 3.34.1-11.el9_8 (Keycloak base 26.8-orkyo-2.0.1): arbitrary command execution through the .recover command of the sqlite3 shell. The shell is not in the image. Drop with the foundation bump that ships sqlite-libs 3.34.1-12.el9_9 or later. | Added: 2026-12-20 | Review: 2027-01-03
 
+# 2026-12-23: the main scan of orkyo-community-keycloak (foundation base 26.8-orkyo-2.4.0, digest
+# 05c13b32, built on upstream Keycloak 26.8.2-4) reports new UBI9-layer findings: glibc 2.34-290.el9_9
+# (fixed in 2.34-290.el9_9.3), two more sqlite-libs 3.34.1-11.el9_8 issues (fixed in 3.34.1-13.el9_9),
+# and, with the Trivy database of this day, nss/nspr 3.124.0-5.el9_6 (fixed in 3.124.0-8.el9_8) across
+# six packages. The image is ubi9-micro (no package manager), so the four entries below bridge to a
+# rebuilt base. Trivy scans of the newest upstream images this day: 26.8.4-0 carries glibc, OpenJDK and
+# sqlite-libs 3.34.1-12.el9_9 fixed and Guava 33.7.2, but still nss 3.124.0-7.el9_8 and the two FTS5
+# findings; 26.8.3 still carries glibc 2.34-290.el9_9.2. A foundation bump to 26.8.4-0 (foundation #367)
+# therefore drops the Guava, OpenJDK, both glibc and the three older sqlite entries; the two FTS5 and
+# the nss entry wait for the Red Hat rebuild that follows.
+CVE-2026-146838  # HIGH | glibc 2.34-290.el9_9 (glibc, glibc-common, glibc-langpack-en in the Keycloak base 26.8-orkyo-2.4.0): heap buffer overflow in wcrtomb/wcsrtombs for the CP1255 charset, whose MB_CUR_MAX is wrongly 1; only the yi_US locale uses CP1255 (AV:L). Keycloak runs on OpenJDK, which converts characters in Java, not through glibc wide-char routines, and the container runs with LANG=en_US.UTF-8 and no yi_US locale. Drop with the foundation bump that ships glibc 2.34-290.el9_9.3 or later (upstream 26.8.4-0 has it). | Added: 2026-12-23 | Review: 2027-01-06
+CVE-2026-154739  # HIGH | sqlite-libs 3.34.1-11.el9_8 (Keycloak base 26.8-orkyo-2.4.0): heap overflow in the FTS5 extension's fts5ExprNearIsMatch() through a NEAR query on an attacker-created FTS5 table (AV:L, PR:L). Keycloak is a Quarkus application: nothing in it loads libsqlite3, no SQL reaches SQLite, and the sqlite3 shell is not installed. Drop with the foundation bump whose Keycloak base ships sqlite-libs 3.34.1-13.el9_9 or later. | Added: 2026-12-23 | Review: 2027-01-06
+CVE-2026-154740  # HIGH | sqlite-libs 3.34.1-11.el9_8 (Keycloak base 26.8-orkyo-2.4.0): heap write past bounds in the FTS5 extension's fts5MergePrefixLists() through a malformed FTS5 index and a prefix MATCH query (AV:L, UI:R). Same exposure as CVE-2026-154739: no SQLite database is opened by anything in the image. Drop with the foundation bump whose Keycloak base ships sqlite-libs 3.34.1-13.el9_9 or later. | Added: 2026-12-23 | Review: 2027-01-06
+CVE-2026-149235  # HIGH | nss 3.124.0-5.el9_6 and nspr 4.39.0-5.el9_6 (nss, nss-softokn, nss-softokn-freebl, nss-sysinit, nss-util, nspr in the Keycloak base 26.8-orkyo-2.4.0): race condition and use-after-free in the NSS Libraries component; the record is still RESERVED, no trigger or score is public. OpenJDK uses NSS only through the SunPKCS11-NSS provider in FIPS mode, and Orkyo runs Keycloak without --fips, so no code path in the container links libnss at run time. Drop with the foundation bump whose Keycloak base ships nss 3.124.0-8.el9_8 or later. | Added: 2026-12-23 | Review: 2027-01-06
+
 # 2026-11-05: Oracle's 2026-10 CPU fixes the OpenJDK font-rendering CVE below. The foundation 1.9.0
 # Keycloak base still ships java-21-openjdk-headless 21.0.12; the next foundation release rebuilds it.
 
