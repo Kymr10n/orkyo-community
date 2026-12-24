@@ -38,5 +38,5 @@ jobs:
       contents: read
       packages: read
       issues: write
-    uses: Kymr10n/orkyo-foundation/.github/workflows/reusable-base-image-scan.yml@f3528004eb290b0bf995ea4b5cb11cd6d4a85a51
+    uses: Kymr10n/orkyo-foundation/.github/workflows/reusable-base-image-scan.yml@520f5889a88f3b77add98bc52dd5591ef0366167
     secrets: inherit
