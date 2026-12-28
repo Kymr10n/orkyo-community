@@ -6,16 +6,14 @@ WORKDIR /src
 # fails with NU1015 without the central version list in the context.
 COPY Directory.Build.props Directory.Packages.props ./
 COPY backend/worker/Orkyo.Community.Worker.csproj backend/worker/
-# nuget.config declares the `github` source (adding it again would fail); this
-# only attaches the credentials, which are never stored in the repo.
+# nuget.config declares the `github` source. The token reaches NuGet through the
+# per-source credential variable below, so no file in this layer ever holds it:
+# CI exports every build-stage layer to the Actions cache (cache-to mode=max).
 COPY nuget.config ./
 
 RUN --mount=type=secret,id=nuget_token,required=true \
-    dotnet nuget update source github \
-      --username Kymr10n \
-      --password "$(cat /run/secrets/nuget_token)" \
-      --store-password-in-clear-text \
-    && dotnet restore backend/worker/Orkyo.Community.Worker.csproj -r linux-musl-x64 /p:PublishReadyToRun=true
+    NuGetPackageSourceCredentials_github="Username=Kymr10n;Password=$(cat /run/secrets/nuget_token)" \
+    dotnet restore backend/worker/Orkyo.Community.Worker.csproj -r linux-musl-x64 /p:PublishReadyToRun=true
 
 COPY backend/ backend/
 
