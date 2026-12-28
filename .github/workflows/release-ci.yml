@@ -161,7 +161,8 @@ jobs:
     if: needs.nightly-change-check.outputs.skip == 'false'
     permissions:
       contents: read
-    uses: Kymr10n/orkyo-foundation/.github/workflows/reusable-audit-npm.yml@abddf20a5b5ed646ef0a3f0a8bc833728310b716
+      packages: read
+    uses: Kymr10n/orkyo-foundation/.github/workflows/reusable-audit-npm.yml@527024f46a3f6ff57a763ae995e120cfdcd2252c
     with:
       with-private-registry: true
       # DELIBERATE: license scan ON — Community is distributed (AGPL self-host
@@ -184,7 +185,7 @@ jobs:
       contents: read
       packages: write
       pull-requests: read
-    uses: Kymr10n/orkyo-foundation/.github/workflows/reusable-product-ci.yml@abddf20a5b5ed646ef0a3f0a8bc833728310b716
+    uses: Kymr10n/orkyo-foundation/.github/workflows/reusable-product-ci.yml@527024f46a3f6ff57a763ae995e120cfdcd2252c
     with:
       product: community
       solution-path: Orkyo.Community.slnx
@@ -241,7 +242,8 @@ jobs:
       (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     permissions:
       contents: read
-    uses: Kymr10n/orkyo-foundation/.github/workflows/reusable-container-scan.yml@abddf20a5b5ed646ef0a3f0a8bc833728310b716
+      packages: read
+    uses: Kymr10n/orkyo-foundation/.github/workflows/reusable-container-scan.yml@527024f46a3f6ff57a763ae995e120cfdcd2252c
     with:
       image-name-prefix: orkyo-community
       services: '["api","worker","migrator","frontend","keycloak"]'
@@ -283,7 +285,7 @@ jobs:
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.GHCR_TOKEN }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Provenance gate — verify all SHA images exist
         run: |
@@ -333,6 +335,7 @@ jobs:
 
     permissions:
       contents: read
+      packages: read
     steps:
       - name: Download release bundle
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -377,7 +380,7 @@ jobs:
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.GHCR_TOKEN }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Start full stack (incl. Keycloak — exercises baked realm import)
         working-directory: dist/orkyo-community-v${{ steps.version.outputs.VERSION }}
@@ -615,7 +618,7 @@ jobs:
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.GHCR_TOKEN }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Re-tag the SHA images as nightly (no rebuild)
         # imagetools works on the registry manifest, so this adds a tag without

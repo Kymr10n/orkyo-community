@@ -14,8 +14,8 @@ name: Base Image Scan
 # Keycloak CVE would turn this required check red on every PR although none of them can
 # fix it. The fix has to start in foundation (its own nightly scan gates that image) and
 # arrives here with the foundation bump; this repo's push-to-main container scan still
-# catches it for release. It is also a private ghcr.io package, which Dependabot PRs
-# cannot pull without a GHCR_TOKEN Dependabot secret.
+# catches it for release. It is also a private ghcr.io package; the job's GITHUB_TOKEN
+# pulls it because the package grants this repository read access.
 #
 # Pin the reusable by commit SHA, never @main (see its COUPLING RULE). The
 # `Result` job is the required check; the per-image jobs carry the digest in
@@ -38,5 +38,5 @@ jobs:
       contents: read
       packages: read
       issues: write
-    uses: Kymr10n/orkyo-foundation/.github/workflows/reusable-base-image-scan.yml@f3528004eb290b0bf995ea4b5cb11cd6d4a85a51
+    uses: Kymr10n/orkyo-foundation/.github/workflows/reusable-base-image-scan.yml@527024f46a3f6ff57a763ae995e120cfdcd2252c
     secrets: inherit
