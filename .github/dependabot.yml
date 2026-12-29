@@ -117,6 +117,13 @@ updates:
     cooldown:
       default-days: 3
     open-pull-requests-limit: 5
+    ignore:
+      # Postgres major: the 18+ images refuse to start on a volume mounted at
+      # /var/lib/postgresql/data, and no Postgres major reads the data files of another.
+      # The move needs a dump-and-restore step in scripts/upgrade.sh, the new mount path,
+      # and an OPERATIONS.md section. Until those exist, stay on the 16.x line.
+      - dependency-name: "postgres"
+        update-types: ["version-update:semver-major"]
     groups:
       compose-security:
         applies-to: security-updates
