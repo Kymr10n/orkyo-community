@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Write a complete .env for the Orkyo Community bundle.
 #
-# You supply one public URL. The five secrets are generated here, and everything
+# You supply one public URL. The six secrets are generated here, and everything
 # else either derives from the URL in compose.yml or stays at its default.
 #
 # Needs bash 4 or later and openssl. Run it anywhere — a laptop is fine — and
@@ -230,7 +230,7 @@ if [ -n "$STARTER" ] && [ "$STARTER" != none ]; then
     set_var ORKYO_STARTER_TEMPLATE "$STARTER"
 fi
 
-# 600 before the content lands: the file carries five secrets.
+# 600 before the content lands: the file carries six secrets.
 install -m 600 /dev/null "$OUTPUT"
 cat "$TMP" > "$OUTPUT"
 

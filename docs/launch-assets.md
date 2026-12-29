@@ -8,9 +8,8 @@ still need a human hand — they can't be generated from code. This is the check
 A social preview is the card shown when the repo is linked on Slack / X / LinkedIn / etc.
 
 - **Size:** 1280×640 px (2:1), PNG or JPG, < 1 MB.
-- **Content:** the Orkyo wordmark + the one-line tagline ("Operational planning, made simple") over a
-  lightly-dimmed product shot (the calendar or spaces view works well). Reuse `.github/orkyo-teaser.jpg`
-  as the base if convenient.
+- **Content:** the Orkyo wordmark, one line that says what the product does ("Production scheduling you
+  host yourself") and a real product shot (the calendar or stations view).
 - **Apply:** repo **Settings → General → Social preview → Edit → Upload an image**. Not stored in git.
 
 ## 2. Optional demo GIF
@@ -23,9 +22,7 @@ harder than static shots. Optional — the static gallery is sufficient for laun
 
 ## 3. Live demo link
 
-If a public read-only demo instance is stood up, add it to the README header row (next to Website /
-Issues / Discussions) and to the Screenshots section intro. Until then, no demo link is shown (better
-than a dead one).
+Done. The README header row and the self-host section link to <https://orkyo.com/demo>.
 
 ## 4. Pin the repository
 
