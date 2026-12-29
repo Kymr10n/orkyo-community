@@ -8,7 +8,7 @@ name: Dependabot auto-merge
 # pull_request_target in public repositories by default; every run ended in startup_failure
 # with no job. This job never needed that trigger: it checks out nothing and runs nothing
 # from the pull request. With pull_request, a Dependabot-triggered run reads the Dependabot
-# secret store, where AUTOMERGE_TOKEN also lives; a run from a fork gets no secrets; and the
+# secret store, where ORKYO_APP_PRIVATE_KEY also lives; a run from a fork gets no secrets; and the
 # `if: github.actor == 'dependabot[bot]'` guard in the reusable workflow still decides.
 #
 # THIS CANNOT DEPLOY. A merge to main here builds sha-tagged images and nothing else;
@@ -26,5 +26,5 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: Kymr10n/orkyo-foundation/.github/workflows/reusable-dependabot-auto-merge.yml@c16cb55e1cd774440802abcfd3f32659e04e7007
+    uses: Kymr10n/orkyo-foundation/.github/workflows/reusable-dependabot-auto-merge.yml@45e740f9e7368b8586222d548e36ba9a88562a06
     secrets: inherit

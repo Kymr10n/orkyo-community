@@ -702,8 +702,9 @@ jobs:
     permissions:
       contents: write
       issues: write
+      packages: read # the bump script reads the npm feed and the Keycloak package versions with the job's GITHUB_TOKEN
       pull-requests: write
-    uses: Kymr10n/orkyo-foundation/.github/workflows/reusable-auto-bump.yml@c16cb55e1cd774440802abcfd3f32659e04e7007
+    uses: Kymr10n/orkyo-foundation/.github/workflows/reusable-auto-bump.yml@45e740f9e7368b8586222d548e36ba9a88562a06
     secrets: inherit
 
   # ─────────────────────────────────────────────
