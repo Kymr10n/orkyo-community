@@ -18,7 +18,7 @@ jobs:
       packages: read
       pull-requests: read
       issues: write
-    uses: Kymr10n/orkyo-foundation/.github/workflows/reusable-freshness-report.yml@527024f46a3f6ff57a763ae995e120cfdcd2252c
+    uses: Kymr10n/orkyo-foundation/.github/workflows/reusable-freshness-report.yml@7840c4d6f23a96faa16fa1e17f04392c136a5f91
     with:
       solution-path: Orkyo.Community.slnx
       with-private-registry: true
