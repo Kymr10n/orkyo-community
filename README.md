@@ -24,7 +24,7 @@
 </p>
 
 <p align="center">
-  <img src=".github/orkyo-teaser.jpg" alt="Orkyo — operational planning made simple" width="100%">
+  <img src=".github/orkyo-teaser.jpg" alt="Orkyo — production scheduling you host yourself, with the calendar view" width="100%">
 </p>
 
 ---
