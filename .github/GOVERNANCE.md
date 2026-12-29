@@ -15,7 +15,7 @@ today, not aspirational process.
 
 ## Proposing & escalating
 
-- Use [Discussions](https://github.com/Kymr10n/orkyo-community/discussions) for questions and ideas, and
+- Use [Discussions](https://github.com/Kymr10n/orkyo-foundation/discussions) for questions and ideas, and
   [Issues](https://github.com/Kymr10n/orkyo-community/issues) for concrete bugs and proposals.
 - Disagreement on scope or placement is resolved in the issue/PR thread; the maintainer makes the final
   call and records the reasoning.
@@ -23,6 +23,6 @@ today, not aspirational process.
 
 ## Status & continuity
 
-Orkyo Community is pre-1.0 and community-supported ([SUPPORT.md](SUPPORT.md)) — best-effort, no SLA. It is
+Orkyo Community is community-supported ([SUPPORT.md](SUPPORT.md)) — best-effort, no SLA. It is
 AGPL-3.0 licensed, so the source will always be forkable. If maintainership needs to grow or change, this
 document will be updated to match reality.

@@ -21,3 +21,6 @@ frontend/*.tsbuildinfo
 **/.idea/
 .env.bak-hostname-20260902
 compose.local.override.yml.disabled
+
+# Python bytecode
+__pycache__/
