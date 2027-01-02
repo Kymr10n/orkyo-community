@@ -236,6 +236,7 @@ The service owns these properties and nothing else:
 | `orkyo-backend` password grant (always off) | The release |
 | `orkyo-password-check` client: created when missing, its secret, password grant only | `KEYCLOAK_PASSWORD_CHECK_CLIENT_SECRET` in `.env`; the shape from the release |
 | `orkyo-backend` redirect URIs, web origins, post-logout URIs | `APP_BASE_URL` in `.env`, added to the existing list |
+| `orkyo-backend` optional scope `kc-admin-api`, which the Admin API needs | The release |
 | WebAuthn Passwordless policy (passkeys) | The release. The relying party ID is the host of `APP_BASE_URL`. |
 | "Condition - credential" step in the browser flow | The release |
 

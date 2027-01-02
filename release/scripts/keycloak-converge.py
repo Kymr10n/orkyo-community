@@ -12,8 +12,8 @@ Owns exactly the realm properties the product depends on, and nothing an operato
 tuned by hand:
 
   1. the `orkyo-backend` client: its secret from .env, the redirect URIs, web origins and
-     post-logout URIs that APP_BASE_URL implies (added, never removed), and its password grant
-     kept off;
+     post-logout URIs that APP_BASE_URL implies (added, never removed), its password grant
+     kept off, and the scope that Keycloak 26.8.2 needs on the Admin API;
   1b. the `orkyo-password-check` client (orkyo-infra ADR 0008): created when missing, its
      secret from .env, password grant only, no audience;
   2. the WebAuthn Passwordless policy that passkeys need, read from this release's
@@ -222,6 +222,22 @@ def converge_backend_client(admin: Admin) -> None:
             changed(f"client {CLIENT_ID}: {key} now includes {APP_BASE_URL}")
 
 
+# Keycloak 26.8.2 answers 401 on the Admin API unless the token carries the audience from this
+# built-in scope. Optional, not default: only the service-account token that the backend requests
+# with this scope gets it, never a user's token.
+ADMIN_API_SCOPE = "kc-admin-api"
+
+
+def converge_admin_api_scope(admin: Admin) -> None:
+    client = admin.get(f"/clients?clientId={urllib.parse.quote(CLIENT_ID)}")[0]
+    scope = next((s for s in admin.get("/client-scopes") if s["name"] == ADMIN_API_SCOPE), None)
+    if scope is None or ADMIN_API_SCOPE in client["optionalClientScopes"]:
+        info(f"client {CLIENT_ID}: admin API scope already converged")
+        return
+    admin.put(f"/clients/{client['id']}/optional-client-scopes/{scope['id']}", {})
+    changed(f"client {CLIENT_ID}: optional scope {ADMIN_API_SCOPE} attached")
+
+
 # The password-check client's shape (orkyo-infra ADR 0008): password grant only, no mappers and
 # no full scope, so its tokens carry neither the orkyo-backend nor the account audience.
 CHECK_CLIENT_FLAGS = {
@@ -382,6 +398,7 @@ def main() -> None:
     wait_for_keycloak()
     admin = Admin(admin_token())
     converge_backend_client(admin)
+    converge_admin_api_scope(admin)
     converge_password_check_client(admin)
     converge_passwordless_policy(admin)
     converge_browser_flow(admin)

@@ -8,14 +8,15 @@
 #   2. leave the realm with the new secret, the new redirect URIs beside the old ones, the
 #      passkey policy, the "Condition - credential" step Required in the browser flow, and the
 #      orkyo-password-check client (password grant only, no API audience) while orkyo-backend
-#      refuses the password grant,
+#      refuses the password grant, and the service account can
+#      call the Admin API,
 #   3. report zero changes on a second run.
 # Uses the upstream Keycloak image, the same version foundation's image is built from, and the
 # python image compose.yml pins. Needs Docker and a free local port (KC_CHECK_PORT, 18089).
 set -Eeuo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-KC_IMAGE="${KC_IMAGE:-quay.io/keycloak/keycloak:26.7.5@sha256:37dbaf6f0722c9ec246335f36e1ef8b2e6cb960f7c27e0d8c615121a3d475a85}"
+KC_IMAGE="${KC_IMAGE:-quay.io/keycloak/keycloak:26.8.2-4@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43}"
 PY_IMAGE="$(grep -oE 'image: python:3[^ ]+' "$ROOT/release/compose.yml" | head -1 | cut -d' ' -f2)"
 PORT="${KC_CHECK_PORT:-18089}"
 ID="kcc-$$"
@@ -203,6 +204,11 @@ part = ok["access_token"].split(".")[1]; part += "=" * (-len(part) % 4)
 aud = json.loads(base64.urlsafe_b64decode(part)).get("aud", [])
 aud = [aud] if isinstance(aud, str) else aud
 assert not {"orkyo-backend", "account"} & set(aud), aud
+# The backend's own Admin API token (Keycloak 26.8.2 requires the kc-admin-api audience).
+sa = call("POST", "/realms/orkyo-community/protocol/openid-connect/token",
+          form={"grant_type": "client_credentials", "client_id": "orkyo-backend", "client_secret": new_secret,
+                "scope": "kc-admin-api"})["access_token"]
+call("GET", f"{R}/users?max=1", sa)
 print("all assertions passed:", ids, "| password-check client: no API audience")
 PY
 echo "keycloak-converge-check: OK"
