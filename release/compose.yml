@@ -283,8 +283,8 @@ services:
   # Keycloak imports the baked realm on first boot only. This runs on every `up`,
   # after Keycloak is healthy and before the API starts, and brings an EXISTING
   # realm to what this release expects: the orkyo-backend secret from .env, the
-  # redirect URIs APP_BASE_URL implies, the WebAuthn Passwordless policy and the
-  # passkey step in the browser flow. Additive and idempotent; it deletes nothing.
+  # redirect URIs APP_BASE_URL implies, the WebAuthn Passwordless policy, the
+  # passkey step in the browser flow and what single sign-on needs. Additive and idempotent; it deletes nothing.
   # Plain python image, standard library only — see scripts/keycloak-converge.py.
   keycloak-config:
     image: python:3.15-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd

@@ -19,7 +19,10 @@ tuned by hand:
   2. the WebAuthn Passwordless policy that passkeys need, read from this release's
      realm.json, with the relying-party id derived from APP_BASE_URL;
   3. the passkey step in the browser flow: "Condition - credential" set to
-     `webauthn-passwordless`, Required, inside "Browser - Conditional 2FA".
+     `webauthn-passwordless`, Required, inside "Browser - Conditional 2FA";
+  4. what single sign-on needs (orkyo-infra ADR 0010): the backend's right to manage identity
+     providers, the `orkyo-sso-first-login` flow, the `identity_provider` claim, and the
+     `idp_link` action.
 
 Two rules, the same as orkyo-infra's configure-keycloak-deploy.sh: every write is additive
 and convergent, and nothing is ever deleted. A second run after a successful one changes
@@ -388,6 +391,74 @@ def converge_browser_flow(admin: Admin) -> None:
         changed(f"browser flow: moved 'Condition - credential' after 'Condition - user configured' ({moves} step(s))")
 
 
+# ── 4. Single sign-on ───────────────────────────────────────────────────────
+
+SSO_ROLE = "manage-identity-providers"
+SSO_FLOW = "orkyo-sso-first-login"
+SSO_CLAIM_MAPPER = {
+    "name": "identity provider",
+    "protocol": "openid-connect",
+    "protocolMapper": "oidc-usersessionmodel-note-mapper",
+    "consentRequired": False,
+    "config": {
+        "user.session.note": "identity_provider",
+        "claim.name": "identity_provider",
+        "jsonType.label": "String",
+        "access.token.claim": "true",
+        "id.token.claim": "false",
+        "introspection.token.claim": "true",
+    },
+}
+
+
+def converge_single_sign_on(admin: Admin) -> None:
+    before = len(changes)
+
+    # The backend's service account creates the identity provider through the Admin API.
+    backend = f"/clients/{admin.get(f'/clients?clientId={urllib.parse.quote(CLIENT_ID)}')[0]['id']}"
+    management_id = admin.get("/clients?clientId=realm-management")[0]["id"]
+    service_account = admin.get(f"{backend}/service-account-user")
+    granted = f"/users/{service_account['id']}/role-mappings/clients/{management_id}"
+    if all(r["name"] != SSO_ROLE for r in admin.get(granted)):
+        admin.post(granted, [admin.get(f"/clients/{management_id}/roles/{SSO_ROLE}")])
+        changed(f"client {CLIENT_ID}: service account has {SSO_ROLE}")
+
+    # Tells the backend which identity provider a session came from.
+    mappers = f"{backend}/protocol-mappers/models"
+    if all(m["name"] != SSO_CLAIM_MAPPER["name"] for m in admin.get(mappers)):
+        admin.post(mappers, SSO_CLAIM_MAPPER)
+        changed(f"client {CLIENT_ID}: identity_provider claim added")
+
+    # First-login flow without "Review Profile". That form lets a person type a different email
+    # address after the identity provider has answered, which goes around the domain check.
+    if all(f["alias"] != SSO_FLOW for f in admin.get("/authentication/flows")):
+        admin.post("/authentication/flows/first%20broker%20login/copy", {"newName": SSO_FLOW})
+        changed(f"flow {SSO_FLOW}: created")
+    steps = f"/authentication/flows/{SSO_FLOW}/executions"
+    for step in admin.get(steps):
+        if step.get("providerId") == "idp-review-profile" and step["requirement"] != "DISABLED":
+            admin.put(steps, {**step, "requirement": "DISABLED"})
+            changed(f"flow {SSO_FLOW}: 'Review Profile' disabled")
+
+    # The admin's test sign-in starts this action. An imported realm has only the actions that
+    # its realm.json lists, so it must be registered first.
+    def link_action() -> dict | None:
+        return next((a for a in admin.get("/authentication/required-actions") if a["alias"] == "idp_link"), None)
+
+    action = link_action()
+    if action is None:
+        admin.post("/authentication/register-required-action",
+                   {"providerId": "idp_link", "name": "Linking Identity Provider"})
+        changed("required action idp_link: registered")
+        action = link_action()
+    if not action["enabled"]:
+        admin.put("/authentication/required-actions/idp_link", {**action, "enabled": True})
+        changed("required action idp_link: enabled")
+
+    if len(changes) == before:
+        info("single sign-on: already converged")
+
+
 def main() -> None:
     info(f"converging realm {REALM!r} at {KC} for {APP_BASE_URL}")
     # Browsers offer passkeys only on a secure origin: https, or localhost for a trial.
@@ -402,6 +473,7 @@ def main() -> None:
     converge_password_check_client(admin)
     converge_passwordless_policy(admin)
     converge_browser_flow(admin)
+    converge_single_sign_on(admin)
     info(f"done: {len(changes)} change(s)")
 
 

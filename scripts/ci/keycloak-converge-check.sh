@@ -8,8 +8,9 @@
 #   2. leave the realm with the new secret, the new redirect URIs beside the old ones, the
 #      passkey policy, the "Condition - credential" step Required in the browser flow, and the
 #      orkyo-password-check client (password grant only, no API audience) while orkyo-backend
-#      refuses the password grant, and the service account can
-#      call the Admin API,
+#      refuses the password grant, and the single sign-on pieces (orkyo-infra ADR 0010): the
+#      service account can create an identity provider, the first-login flow has no active
+#      "Review Profile", and the identity_provider claim and idp_link action are in place,
 #   3. report zero changes on a second run.
 # Uses the upstream Keycloak image, the same version foundation's image is built from, and the
 # python image compose.yml pins. Needs Docker and a free local port (KC_CHECK_PORT, 18089).
@@ -130,9 +131,10 @@ import base64, json, sys, urllib.error, urllib.parse, urllib.request
 port, new_url, new_secret, old_url, check_secret = sys.argv[1:]
 base = f"http://localhost:{port}"
 
-def call(method, path, token=None, form=None):
-    data = urllib.parse.urlencode(form).encode() if form else None
+def call(method, path, token=None, form=None, body=None):
+    data = urllib.parse.urlencode(form).encode() if form else json.dumps(body).encode() if body else None
     req = urllib.request.Request(base + path, data=data, method=method)
+    if body: req.add_header("Content-Type", "application/json")
     if token: req.add_header("Authorization", f"Bearer {token}")
     with urllib.request.urlopen(req) as r: return json.loads(r.read() or b"null")
 
@@ -204,11 +206,18 @@ part = ok["access_token"].split(".")[1]; part += "=" * (-len(part) % 4)
 aud = json.loads(base64.urlsafe_b64decode(part)).get("aud", [])
 aud = [aud] if isinstance(aud, str) else aud
 assert not {"orkyo-backend", "account"} & set(aud), aud
-# The backend's own Admin API token (Keycloak 26.8.2 requires the kc-admin-api audience).
+# Single sign-on (orkyo-infra ADR 0010).
+steps = call("GET", f"{R}/authentication/flows/orkyo-sso-first-login/executions", token)
+assert [s["requirement"] for s in steps if s.get("providerId") == "idp-review-profile"] == ["DISABLED"], steps
+assert any(m["config"].get("claim.name") == "identity_provider" for m in client["protocolMappers"]), client["protocolMappers"]
+assert call("GET", f"{R}/authentication/required-actions/idp_link", token)["enabled"] is True
 sa = call("POST", "/realms/orkyo-community/protocol/openid-connect/token",
           form={"grant_type": "client_credentials", "client_id": "orkyo-backend", "client_secret": new_secret,
                 "scope": "kc-admin-api"})["access_token"]
-call("GET", f"{R}/users?max=1", sa)
+call("POST", f"{R}/identity-provider/instances", sa, body=
+     {"alias": "sso-probe", "providerId": "oidc", "firstBrokerLoginFlowAlias": "orkyo-sso-first-login",
+      "config": {"clientId": "x", "authorizationUrl": "https://idp.example.test/a", "tokenUrl": "https://idp.example.test/t"}})
+assert call("GET", f"{R}/identity-provider/instances/sso-probe", token)["alias"] == "sso-probe"
 print("all assertions passed:", ids, "| password-check client: no API audience")
 PY
 echo "keycloak-converge-check: OK"
